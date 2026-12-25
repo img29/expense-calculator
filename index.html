@@ -813,7 +813,7 @@
         window.deleteUserProfile = (email) => {
             openConfirmModal(
                 'Remove user profile?',
-                `This will delete the account "${email}" and all of its local expenses.`,
+                `This will delete the account "${email}" and all of their recorded expenses from this device.`,
                 () => {
                     let users = {};
                     try { users = JSON.parse(localStorage.getItem(LOCAL_USERS_KEY) || '{}'); } catch { users = {}; }
@@ -823,7 +823,7 @@
                     localStorage.removeItem(`${STORAGE_KEY}_${safe}`);
                     adminInspectorCard.classList.add('hidden');
                     renderAdminPanel();
-                    showToast(`Removed profile: ${email}`);
+                    showToast(`Removed profile ${email}.`);
                 }
             );
         };
@@ -1290,30 +1290,30 @@
             expTitle.scrollIntoView({ behavior: 'smooth', block: 'center' });
             setTimeout(() => expTitle.focus(), 200);
         };
+        // Delete individual expense (with confirmation modal)
+        window.deleteExpense = (id) => {
+            const target = expenses.find(e => e.id === id);
+            if (!target) return;
 
-        // Toggle month expand/collapse
-        window.toggleMonth = (ym) => {
-            if (expandedMonths.has(ym)) expandedMonths.delete(ym);
-            else expandedMonths.add(ym);
-            renderByMonth();
-            if (window.lucide) lucide.createIcons();
-        };
-
-        // Delete individual expense
-        window.deleteExpense = async (id) => {
-            if (usingCloud && db && userId) {
-                try {
-                    await deleteDoc(doc(db, 'artifacts', appId, 'users', userId, 'expenses', id));
-                    showToast('Expense removed from cloud.');
-                } catch {
-                    showToast('Could not delete expense.');
+            openConfirmModal(
+                'Delete this expense?',
+                `Are you sure you want to delete "${target.title}" (${formatINR(target.amount)})?`,
+                async () => {
+                    if (usingCloud && db && userId) {
+                        try {
+                            await deleteDoc(doc(db, 'artifacts', appId, 'users', userId, 'expenses', id));
+                            showToast('Expense removed from cloud.');
+                        } catch {
+                            showToast('Could not delete expense.');
+                        }
+                    } else {
+                        expenses = expenses.filter(e => e.id !== id);
+                        saveLocalExpenses();
+                        render();
+                        showToast('Expense removed.');
+                    }
                 }
-            } else {
-                expenses = expenses.filter(e => e.id !== id);
-                saveLocalExpenses();
-                render();
-                showToast('Expense removed.');
-            }
+            );
         };
 
         // Form Submit Handler
