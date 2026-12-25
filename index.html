@@ -469,15 +469,6 @@
             }[ch]));
         };
 
-        // Sample realistic data loaded only on fresh local fallback
-        const getSampleExpenses = () => [
-            { id: 's1', title: 'Morning Chai & Breakfast', amount: 180, category: 'Food/Mess', date: getLocalDateISO(0) },
-            { id: 's2', title: 'Petrol Refill', amount: 550, category: 'Travel', date: getLocalDateISO(0) },
-            { id: 's3', title: 'PG Monthly Rent', amount: 6500, category: 'Rent/PG', date: getLocalDateISO(-1) },
-            { id: 's4', title: 'Mess Lunch & Dinner', amount: 240, category: 'Food/Mess', date: getLocalDateISO(-1) },
-            { id: 's5', title: 'Fiber Broadband Bill', amount: 999, category: 'Bills', date: getLocalDateISO(-4) },
-            { id: 's6', title: 'Winter Jacket', amount: 2499, category: 'Shopping', date: getLocalDateISO(-4) },
-            { id: 's7', title: 'Electricity Bill', amount: 1450, category: 'Bills', date: getLocalDateISO(-32) },
         // Sample realistic data removed — start completely empty
         const getSampleExpenses = () => [];
 
@@ -516,6 +507,31 @@
         const userEmailLabel = document.getElementById('userEmailLabel');
         const logoutBtn = document.getElementById('logoutBtn');
         const form = document.getElementById('expenseForm');
+        const expTitle = document.getElementById('expTitle');
+        const expAmount = document.getElementById('expAmount');
+        const expCategory = document.getElementById('expCategory');
+        const expDate = document.getElementById('expDate');
+        const allFiltersBar = document.getElementById('allFiltersBar');
+        const viewContainer = document.getElementById('viewContainer');
+        const searchInput = document.getElementById('searchInput');
+        const filterCategory = document.getElementById('filterCategory');
+        const sortSelect = document.getElementById('sortSelect');
+        const confirmModal = document.getElementById('confirmModal');
+        const toastEl = document.getElementById('toast');
+        const toastMessage = document.getElementById('toastMessage');
+        const syncDot = document.getElementById('syncDot');
+        const syncText = document.getElementById('syncText');
+
+        const setSyncStatus = (status, text) => {
+            if (!syncDot || !syncText) return;
+            syncText.textContent = text;
+            syncDot.className = 'w-2 h-2 rounded-full ' + (
+                status === 'online' ? 'bg-emerald-500' :
+                status === 'error' ? 'bg-rose-500' :
+                'bg-slate-400'
+            );
+        };
+
         const getUserStorageKey = () => {
             if (!currentUserLabel) return STORAGE_KEY;
             const safe = currentUserLabel.toLowerCase().replace(/[^a-z0-9]/g, '_');
@@ -725,57 +741,6 @@
                 } else {
                     if (window.lucide) lucide.createIcons();
                 }
-            }
-        };
-
-        // Initialize Firebase Cloud Sync
-        const initStorage = async () => {
-            try {
-                if (typeof __firebase_config === 'undefined' || !__firebase_config) {
-                    loadLocalExpenses();
-                    setSyncStatus('local', 'Saved Locally');
-                    render();
-                    return;
-                }
-
-                const firebaseConfig = JSON.parse(__firebase_config);
-                const app = initializeApp(firebaseConfig);
-                const auth = getAuth(app);
-                db = getFirestore(app);
-
-                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                    await signInWithCustomToken(auth, __initial_auth_token);
-                } else {
-                    await signInAnonymously(auth);
-                }
-
-                userId = auth.currentUser?.uid;
-                if (!userId) throw new Error('No authenticated user');
-
-                usingCloud = true;
-                setSyncStatus('online', 'Cloud Synced');
-
-                const colRef = collection(db, 'artifacts', appId, 'users', userId, 'expenses');
-                onSnapshot(colRef, (snapshot) => {
-                    expenses = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-                    // Sort newest first in memory
-                    expenses.sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.createdAt || 0) - (a.createdAt || 0));
-                    saveLocalExpenses();
-                    expandedMonths.add(selectedDate.slice(0, 7));
-                    render();
-                }, (error) => {
-                    console.error('Firestore listen error:', error);
-                    setSyncStatus('error', 'Sync Error (Local)');
-                    usingCloud = false;
-                    loadLocalExpenses();
-                    render();
-                });
-            } catch (err) {
-                console.error('Firebase init fallback:', err);
-                usingCloud = false;
-                loadLocalExpenses();
-                setSyncStatus('local', 'Saved Locally');
-                render();
             }
         };
 
