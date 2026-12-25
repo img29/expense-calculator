@@ -52,6 +52,10 @@
                     <i data-lucide="user" class="w-3.5 h-3.5 shrink-0 text-slate-500"></i>
                     <span id="userEmailLabel" class="truncate">Account</span>
                 </div>
+                <button id="adminToggleBtn" class="hidden inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium text-indigo-700 bg-indigo-50 border border-indigo-200/80 rounded-xl hover:bg-indigo-100 transition cursor-pointer" title="Admin Panel">
+                    <i data-lucide="shield" class="w-4 h-4"></i>
+                    <span class="hidden sm:inline">Admin</span>
+                </button>
                 <button id="exportCsvBtn" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium text-slate-700 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 hover:border-slate-300 transition shadow-sm cursor-pointer">
                     <i data-lucide="download" class="w-4 h-4"></i>
                     <span class="hidden sm:inline">Export CSV</span>
@@ -124,6 +128,83 @@
 
     <!-- Main Container -->
     <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 flex-1 space-y-6">
+
+        <!-- Admin Panel View (Hidden for non-admins) -->
+        <section id="adminView" class="hidden space-y-6">
+            <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm">
+                        <i data-lucide="shield-check" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-900">Admin Panel — User Profiles</h2>
+                        <p class="text-xs text-slate-500">View registered accounts, total cash outflows, and inspect individual ledgers.</p>
+                    </div>
+                </div>
+                <button id="adminBackBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition cursor-pointer">
+                    <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                    Back to My Tracker
+                </button>
+            </div>
+
+            <!-- Admin Summary Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Users</span>
+                    <p id="adminTotalUsers" class="text-2xl font-bold text-slate-900 mt-2">0</p>
+                </div>
+                <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Transactions (All Users)</span>
+                    <p id="adminTotalTx" class="text-2xl font-bold text-slate-900 mt-2">0</p>
+                </div>
+                <div class="bg-slate-900 p-5 rounded-2xl border border-slate-800 shadow-sm text-white">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Combined Outflow</span>
+                    <p id="adminTotalAmount" class="text-2xl font-bold text-white mt-2">₹0</p>
+                </div>
+            </div>
+
+            <!-- Profiles Table -->
+            <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+                <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200/70">
+                    <h3 class="text-sm font-bold text-slate-900">Registered Profiles</h3>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50/50 border-b border-slate-200/70 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                                <th class="px-5 py-3">User / Email</th>
+                                <th class="px-5 py-3">Role</th>
+                                <th class="px-5 py-3 text-right">Transactions</th>
+                                <th class="px-5 py-3 text-right">Total Outflow</th>
+                                <th class="px-5 py-3 text-right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminUsersTableBody" class="divide-y divide-slate-100">
+                            <!-- Populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Selected User Ledger Inspector -->
+            <div id="adminInspectorCard" class="hidden bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+                <div class="px-5 py-3.5 bg-indigo-50/60 border-b border-indigo-100 flex items-center justify-between gap-2">
+                    <div>
+                        <span class="text-[10px] font-semibold uppercase tracking-wider text-indigo-600 block">Viewing Profile Ledger</span>
+                        <h3 id="adminInspectorTitle" class="text-sm font-bold text-slate-900">user@example.com</h3>
+                    </div>
+                    <button id="adminCloseInspectorBtn" type="button" class="text-xs font-semibold text-slate-600 hover:text-slate-900 px-2.5 py-1 rounded-lg hover:bg-white transition cursor-pointer">
+                        Close
+                    </button>
+                </div>
+                <div id="adminInspectorBody" class="divide-y divide-slate-100 max-h-96 overflow-y-auto">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Regular User Dashboard Wrapper -->
+        <div id="trackerView" class="space-y-6">
 
         <!-- Summary Dashboard Cards -->
         <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" aria-label="Expense Summary">
@@ -344,6 +425,7 @@
                 </div>
             </section>
         </div>
+        </div> <!-- End trackerView -->
     </main>
 
     <!-- Custom Confirmation Modal -->
@@ -383,26 +465,28 @@
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously, signInWithCustomToken, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, doc, setDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, deleteDoc, onSnapshot, collection, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         /**
          * Expense Calculator & Cash Outflow Tracker
-         * Supports multi-user Login / Sign Up with Firebase Auth (or isolated local accounts fallback).
+         * Connected to Firebase (expenses-calculator-71461) for real multi-user cloud sync.
          */
         const STORAGE_KEY = 'outflow_tracker_expenses_v2';
         const LOCAL_USERS_KEY = 'outflow_tracker_users_v1';
         const LOCAL_SESSION_KEY = 'outflow_tracker_active_user_v1';
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const ADMIN_EMAIL = 'admin@outflow.app';
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'expenses-calculator-71461';
 
-        // Category badge styles for visual clarity
-        const CATEGORY_STYLES = {
-            'Food/Mess': 'bg-orange-50 text-orange-700 border-orange-200/60',
-            'Travel': 'bg-sky-50 text-sky-700 border-sky-200/60',
-            'Rent/PG': 'bg-purple-50 text-purple-700 border-purple-200/60',
-            'Shopping': 'bg-pink-50 text-pink-700 border-pink-200/60',
-            'Bills': 'bg-violet-50 text-violet-700 border-violet-200/60',
-            'Other': 'bg-slate-100 text-slate-700 border-slate-200'
+        // Your Firebase Web App Configuration
+        const DEFAULT_FIREBASE_CONFIG = {
+            apiKey: "AIzaSyC4eWzbiGcWZk3hbIILn3zeHv6zq3VERO8",
+            authDomain: "expenses-calculator-71461.firebaseapp.com",
+            projectId: "expenses-calculator-71461",
+            storageBucket: "expenses-calculator-71461.firebasestorage.app",
+            messagingSenderId: "49182103481",
+            appId: "1:49182103481:web:07721ca2d2cd05d25b4868",
+            measurementId: "G-1VDB0E8NXL"
         };
 
         // Helper: format currency in INR
@@ -506,6 +590,15 @@
         const userBadge = document.getElementById('userBadge');
         const userEmailLabel = document.getElementById('userEmailLabel');
         const logoutBtn = document.getElementById('logoutBtn');
+        const adminToggleBtn = document.getElementById('adminToggleBtn');
+        const adminView = document.getElementById('adminView');
+        const trackerView = document.getElementById('trackerView');
+        const adminBackBtn = document.getElementById('adminBackBtn');
+        const adminUsersTableBody = document.getElementById('adminUsersTableBody');
+        const adminInspectorCard = document.getElementById('adminInspectorCard');
+        const adminInspectorTitle = document.getElementById('adminInspectorTitle');
+        const adminInspectorBody = document.getElementById('adminInspectorBody');
+        const adminCloseInspectorBtn = document.getElementById('adminCloseInspectorBtn');
         const form = document.getElementById('expenseForm');
         const expTitle = document.getElementById('expTitle');
         const expAmount = document.getElementById('expAmount');
@@ -594,6 +687,11 @@
             userBadge.classList.add('sm:inline-flex');
             logoutBtn.classList.remove('hidden');
             authScreen.classList.add('hidden');
+            const isAdmin = label.toLowerCase() === ADMIN_EMAIL;
+            adminToggleBtn.classList.toggle('hidden', !isAdmin);
+            adminToggleBtn.classList.toggle('inline-flex', isAdmin);
+            adminView.classList.add('hidden');
+            trackerView.classList.remove('hidden');
             setSyncStatus(isCloud ? 'online' : 'local', isCloud ? 'Cloud Synced' : 'Saved Locally');
             if (!isCloud) {
                 loadLocalExpenses();
@@ -613,28 +711,128 @@
             userBadge.classList.add('hidden');
             userBadge.classList.remove('sm:inline-flex');
             logoutBtn.classList.add('hidden');
+            adminToggleBtn.classList.add('hidden');
+            adminToggleBtn.classList.remove('inline-flex');
+            adminView.classList.add('hidden');
+            trackerView.classList.remove('hidden');
             authScreen.classList.remove('hidden');
             authPassword.value = '';
             render();
         };
 
-        const subscribeCloudExpenses = () => {
-            if (unsubscribeSnapshot) unsubscribeSnapshot();
-            const colRef = collection(db, 'artifacts', appId, 'users', userId, 'expenses');
-            unsubscribeSnapshot = onSnapshot(colRef, (snapshot) => {
-                expenses = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-                expenses.sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.createdAt || 0) - (a.createdAt || 0));
-                saveLocalExpenses();
-                expandedMonths.add(selectedDate.slice(0, 7));
-                render();
-            }, (error) => {
-                console.error('Firestore listen error:', error);
-                setSyncStatus('error', 'Sync Error (Local)');
-                usingCloud = false;
-                loadLocalExpenses();
-                render();
-            });
+        // Admin Panel Helpers (Reads all local user profiles and their ledgers)
+        const getUserExpensesByEmail = (email) => {
+            const safe = email.toLowerCase().replace(/[^a-z0-9]/g, '_');
+            try {
+                const raw = localStorage.getItem(`${STORAGE_KEY}_${safe}`);
+                const parsed = raw ? JSON.parse(raw) : [];
+                return Array.isArray(parsed) ? parsed : [];
+            } catch {
+                return [];
+            }
         };
+
+        const renderAdminPanel = () => {
+            let users = {};
+            try { users = JSON.parse(localStorage.getItem(LOCAL_USERS_KEY) || '{}'); } catch { users = {}; }
+            const emails = Object.keys(users).sort();
+
+            let combinedTx = 0;
+            let combinedAmt = 0;
+
+            if (emails.length === 0) {
+                adminUsersTableBody.innerHTML = `<tr><td colspan="5" class="px-5 py-8 text-center text-xs text-slate-500">No user profiles registered yet.</td></tr>`;
+            } else {
+                adminUsersTableBody.innerHTML = emails.map(email => {
+                    const userExps = getUserExpensesByEmail(email);
+                    const total = userExps.reduce((s, e) => s + Number(e.amount || 0), 0);
+                    combinedTx += userExps.length;
+                    combinedAmt += total;
+                    const isAdm = email.toLowerCase() === ADMIN_EMAIL;
+
+                    return `
+                        <tr class="hover:bg-slate-50/80 transition">
+                            <td class="px-5 py-3.5 text-sm font-medium text-slate-900">${escapeHTML(email)}</td>
+                            <td class="px-5 py-3.5">
+                                <span class="inline-flex items-center px-2 py-0.5 text-[11px] font-semibold rounded-md ${isAdm ? 'bg-indigo-50 text-indigo-700 border border-indigo-200/70' : 'bg-slate-100 text-slate-600 border border-slate-200'}">
+                                    ${isAdm ? 'Admin' : 'User'}
+                                </span>
+                            </td>
+                            <td class="px-5 py-3.5 text-sm text-slate-600 text-right">${userExps.length}</td>
+                            <td class="px-5 py-3.5 text-sm font-bold text-slate-900 text-right">${formatINR(total)}</td>
+                            <td class="px-5 py-3.5 text-right whitespace-nowrap space-x-1">
+                                <button type="button" onclick="inspectUserProfile('${escapeHTML(email)}')" class="px-2.5 py-1.5 text-xs font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 rounded-lg transition cursor-pointer">
+                                    View Ledger
+                                </button>
+                                ${!isAdm ? `
+                                <button type="button" onclick="deleteUserProfile('${escapeHTML(email)}')" class="px-2.5 py-1.5 text-xs font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 rounded-lg transition cursor-pointer">
+                                    Remove
+                                </button>` : ''}
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+
+            document.getElementById('adminTotalUsers').textContent = emails.length;
+            document.getElementById('adminTotalTx').textContent = combinedTx;
+            document.getElementById('adminTotalAmount').textContent = formatINR(combinedAmt);
+            if (window.lucide) lucide.createIcons();
+        };
+
+        window.inspectUserProfile = (email) => {
+            const userExps = getUserExpensesByEmail(email).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+            adminInspectorTitle.textContent = `${email} (${userExps.length} transaction${userExps.length === 1 ? '' : 's'})`;
+            if (userExps.length === 0) {
+                adminInspectorBody.innerHTML = `<p class="px-5 py-6 text-xs text-slate-500 text-center">No expenses recorded by this user.</p>`;
+            } else {
+                adminInspectorBody.innerHTML = userExps.map(item => `
+                    <div class="px-5 py-3 flex items-center justify-between gap-3">
+                        <div class="min-w-0">
+                            <p class="text-sm font-medium text-slate-900 truncate">${escapeHTML(item.title)}</p>
+                            <p class="text-xs text-slate-500">${escapeHTML(item.date)} · ${escapeHTML(item.category)}</p>
+                        </div>
+                        <span class="text-sm font-bold text-rose-600 shrink-0">−${formatINR(item.amount)}</span>
+                    </div>
+                `).join('');
+            }
+            adminInspectorCard.classList.remove('hidden');
+            adminInspectorCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        };
+
+        window.deleteUserProfile = (email) => {
+            openConfirmModal(
+                'Remove user profile?',
+                `This will delete the account "${email}" and all of its local expenses.`,
+                () => {
+                    let users = {};
+                    try { users = JSON.parse(localStorage.getItem(LOCAL_USERS_KEY) || '{}'); } catch { users = {}; }
+                    delete users[email];
+                    localStorage.setItem(LOCAL_USERS_KEY, JSON.stringify(users));
+                    const safe = email.toLowerCase().replace(/[^a-z0-9]/g, '_');
+                    localStorage.removeItem(`${STORAGE_KEY}_${safe}`);
+                    adminInspectorCard.classList.add('hidden');
+                    renderAdminPanel();
+                    showToast(`Removed profile: ${email}`);
+                }
+            );
+        };
+
+        adminToggleBtn.addEventListener('click', () => {
+            trackerView.classList.add('hidden');
+            adminView.classList.remove('hidden');
+            renderAdminPanel();
+        });
+
+        adminBackBtn.addEventListener('click', () => {
+            adminView.classList.add('hidden');
+            trackerView.classList.remove('hidden');
+            render();
+        });
+
+        adminCloseInspectorBtn.addEventListener('click', () => {
+            adminInspectorCard.classList.add('hidden');
+        });
 
         // Handle Login / Sign Up submit
         authForm.addEventListener('submit', async (e) => {
@@ -645,6 +843,10 @@
 
             if (!email || !password) {
                 showAuthError('Please enter both your email/username and password.');
+                return;
+            }
+            if (password.length < 6 && usingCloud) {
+                showAuthError('Password must be at least 6 characters for cloud accounts.');
                 return;
             }
             if (password.length < 4) {
@@ -658,15 +860,30 @@
                         ? await signInWithEmailAndPassword(auth, email, password)
                         : await createUserWithEmailAndPassword(auth, email, password);
                     userId = cred.user.uid;
+
+                    // Record user profile in Firestore so Admin Panel can list all users
+                    if (db) {
+                        await setDoc(doc(db, 'artifacts', appId, 'profiles', userId), {
+                            uid: userId,
+                            email: cred.user.email || email,
+                            role: (cred.user.email || email).toLowerCase() === ADMIN_EMAIL ? 'Admin' : 'User',
+                            lastLoginAt: Date.now()
+                        }, { merge: true });
+                    }
+
                     enterApp(cred.user.email || email, true);
                     subscribeCloudExpenses();
                 } catch (err) {
                     showAuthError(err.message || 'Authentication failed. Please check your credentials.');
                 }
             } else {
-                // Local multi-user account fallback
+                // Local multi-user account fallback (seed default admin account if missing)
                 let users = {};
                 try { users = JSON.parse(localStorage.getItem(LOCAL_USERS_KEY) || '{}'); } catch { users = {}; }
+                if (!users[ADMIN_EMAIL]) {
+                    users[ADMIN_EMAIL] = { password: 'admin123' };
+                    localStorage.setItem(LOCAL_USERS_KEY, JSON.stringify(users));
+                }
 
                 if (authMode === 'signup') {
                     if (users[email]) {
@@ -698,39 +915,54 @@
             showToast('Signed out.');
         });
 
+        // Subscribe to real-time Firestore expenses for the authenticated user
+        const subscribeCloudExpenses = () => {
+            if (!db || !userId) return;
+            if (unsubscribeSnapshot) {
+                unsubscribeSnapshot();
+                unsubscribeSnapshot = null;
+            }
+            const colRef = collection(db, 'artifacts', appId, 'users', userId, 'expenses');
+            unsubscribeSnapshot = onSnapshot(colRef, (snapshot) => {
+                expenses = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+                expenses.sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.createdAt || 0) - (a.createdAt || 0));
+                if (expenses.length > 0) {
+                    expandedMonths.add(getLocalDateISO(0).slice(0, 7));
+                }
+                setSyncStatus('online', 'Cloud Synced');
+                render();
+            }, (err) => {
+                console.error('Firestore snapshot error:', err);
+                setSyncStatus('error', 'Sync Error');
+                showToast('Cloud sync interrupted.');
+            });
+        };
+
         // Initialize Firebase Cloud Sync (or Local Multi-User Auth fallback)
         const initStorage = async () => {
             try {
-                if (typeof __firebase_config === 'undefined' || !__firebase_config) {
-                    usingCloud = false;
-                    setSyncStatus('local', 'Saved Locally');
-                    const savedSession = localStorage.getItem(LOCAL_SESSION_KEY);
-                    if (savedSession) {
-                        enterApp(savedSession, false);
-                    } else {
-                        if (window.lucide) lucide.createIcons();
-                    }
-                    return;
-                }
+                const firebaseConfig = (typeof __firebase_config !== 'undefined' && __firebase_config)
+                    ? JSON.parse(__firebase_config)
+                    : DEFAULT_FIREBASE_CONFIG;
 
-                const firebaseConfig = JSON.parse(__firebase_config);
                 const app = initializeApp(firebaseConfig);
                 auth = getAuth(app);
                 db = getFirestore(app);
                 usingCloud = true;
 
-                if (auth.currentUser) {
-                    userId = auth.currentUser.uid;
-                    enterApp(auth.currentUser.email || 'Account', true);
-                    subscribeCloudExpenses();
-                } else if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                    await signInWithCustomToken(auth, __initial_auth_token);
-                    userId = auth.currentUser?.uid;
-                    enterApp(auth.currentUser?.email || 'Account', true);
-                    subscribeCloudExpenses();
-                } else {
-                    if (window.lucide) lucide.createIcons();
-                }
+                // Automatically restore login session on page reload
+                onAuthStateChanged(auth, (user) => {
+                    if (user) {
+                        userId = user.uid;
+                        enterApp(user.email || 'Account', true);
+                        subscribeCloudExpenses();
+                    } else if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                        signInWithCustomToken(auth, __initial_auth_token).catch(() => {});
+                    } else {
+                        setSyncStatus('online', 'Cloud Ready');
+                        if (window.lucide) lucide.createIcons();
+                    }
+                });
             } catch (err) {
                 console.error('Firebase init fallback:', err);
                 usingCloud = false;
